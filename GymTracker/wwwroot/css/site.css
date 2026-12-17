@@ -134,3 +134,19 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.01em; }
 .gt-strong { color: var(--gt-text); }
 .gt-row + .gt-row { border-top: 1px solid var(--gt-border); }
 .gt-spark { height: 56px; }
+
+/* ===== Przełącznik miar i legenda ===== */
+.gt-toggle {
+  background: var(--gt-surface);
+  border: 1px solid var(--gt-border);
+  border-radius: .6rem;
+  padding: .2rem;
+}
+.gt-toggle .btn { color: var(--gt-muted); border: 0; border-radius: .45rem; }
+.gt-toggle .btn.active { background: var(--gt-surface-2); color: var(--gt-text); }
+.gt-legend-item { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; color: var(--gt-muted); }
+.gt-legend-swatch { width: .75rem; height: .75rem; border-radius: .2rem; }
+
+/* ===== Wykresy ===== */
+.gt-grid { stroke: var(--gt-border); }
+.gt-axis { fill: var(--gt-faint); }

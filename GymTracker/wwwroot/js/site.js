@@ -44,3 +44,66 @@ function gtSparklines() {
             'vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>';
     });
 }
+
+/** Legenda: kolor i nazwa każdego ćwiczenia. */
+function gtLegend(el, lifts) {
+    el.innerHTML = lifts.map(l =>
+        '<span class="gt-legend-item"><span class="gt-legend-swatch" style="background:' +
+        gtLiftColor(l.key) + '"></span>' + l.label + '</span>').join('');
+}
+
+/**
+ * Wykres liniowy (SVG) wielu serii.
+ * points: [{ date, label, values: { squat: 120, ... } }], lifts: [{ key, label }]
+ */
+function gtLineChart(el, points, lifts, unit) {
+    unit = unit || ' kg';
+    const keys = lifts.map(l => l.key);
+    const all = [];
+    points.forEach(p => keys.forEach(k => { if (p.values[k] != null) all.push(p.values[k]); }));
+    if (!points.length || !all.length) {
+        el.innerHTML = '<div class="text-gt-faint small text-center py-5">Brak danych do wyświetlenia.</div>';
+        return;
+    }
+
+    const W = 680, H = 320, padL = 52, padR = 14, padT = 14, padB = 34;
+    let lo = Math.min(...all), hi = Math.max(...all);
+    const rng = (hi - lo) || 10;
+    lo = Math.max(0, Math.floor((lo - rng * 0.12) / 5) * 5);
+    hi = Math.ceil((hi + rng * 0.12) / 5) * 5;
+    if (hi === lo) hi = lo + 5;
+    const n = points.length;
+    const x = i => padL + (n === 1 ? (W - padL - padR) / 2 : i * (W - padL - padR) / (n - 1));
+    const y = v => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
+    const fmt = v => Math.round(v).toLocaleString('pl-PL');
+
+    let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block">';
+    for (let i = 0; i <= 4; i++) {
+        const t = lo + (hi - lo) * i / 4;
+        svg += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y(t) + '" y2="' + y(t) +
+               '" class="gt-grid" stroke-dasharray="3 3"/>' +
+               '<text x="' + (padL - 8) + '" y="' + (y(t) + 4) + '" text-anchor="end" font-size="11" class="gt-axis">' +
+               fmt(t) + '</text>';
+    }
+    const step = Math.max(1, Math.ceil(n / 6));
+    points.forEach((p, i) => {
+        if (i % step === 0 || i === n - 1) {
+            svg += '<text x="' + x(i) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="11" class="gt-axis">' +
+                   p.label + '</text>';
+        }
+    });
+    keys.forEach(k => {
+        const color = gtLiftColor(k);
+        const pts = [];
+        points.forEach((p, i) => { if (p.values[k] != null) pts.push([x(i), y(p.values[k]), p.values[k], p.label]); });
+        if (!pts.length) return;
+        svg += '<polyline points="' + pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ') +
+               '" fill="none" stroke="' + color + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+        pts.forEach(q => {
+            svg += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="3" fill="' + color + '">' +
+                   '<title>' + q[3] + ': ' + q[2].toLocaleString('pl-PL') + unit + '</title></circle>';
+        });
+    });
+    svg += '</svg>';
+    el.innerHTML = svg;
+}

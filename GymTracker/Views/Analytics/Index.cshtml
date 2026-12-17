@@ -1,0 +1,42 @@
+@model AnalyticsViewModel
+@{
+    ViewData["Title"] = "Analityka";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 mb-0">Analityka progresji</h1>
+    <div class="btn-group gt-toggle" role="group" aria-label="Wybór miary">
+        <button type="button" class="btn btn-sm active" data-metric="oneRm">Szac. 1RM</button>
+        <button type="button" class="btn btn-sm" data-metric="weight">Ciężar</button>
+    </div>
+</div>
+
+<div class="gt-card">
+    <div id="progressChart"></div>
+    <div id="progressLegend" class="d-flex flex-wrap justify-content-center gap-3 mt-2"></div>
+</div>
+
+<p class="small text-gt-faint mt-3" id="metricNote"></p>
+
+@section Scripts {
+    <script>
+        const gtData = @Json.Serialize(Model);
+        const gtNotes = {
+            oneRm: 'Szacowany 1RM wzorem Epleya: ciężar × (1 + powtórzenia / 30). Dla każdej daty najlepsza wartość dnia.',
+            weight: 'Największy ciężar podniesiony danego dnia.'
+        };
+
+        function gtShowMetric(metric) {
+            document.querySelectorAll('.gt-toggle [data-metric]').forEach(b =>
+                b.classList.toggle('active', b.dataset.metric === metric));
+            gtLineChart(document.getElementById('progressChart'), gtData[metric], gtData.lifts);
+            document.getElementById('metricNote').textContent = gtNotes[metric];
+        }
+
+        document.querySelectorAll('.gt-toggle [data-metric]').forEach(b =>
+            b.addEventListener('click', () => gtShowMetric(b.dataset.metric)));
+
+        gtLegend(document.getElementById('progressLegend'), gtData.lifts);
+        gtShowMetric('oneRm');
+    </script>
+}
