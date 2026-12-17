@@ -17,6 +17,9 @@ namespace GymTracker.Models
 
     public class DashboardViewModel
     {
+        /// <summary>Wylosowany cytat motywacyjny.</summary>
+        public Quote? Quote { get; set; }
+
         public List<LiftSummary> Lifts { get; set; } = new();
 
         public List<Workout> Recent { get; set; } = new();

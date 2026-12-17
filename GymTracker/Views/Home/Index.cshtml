@@ -15,6 +15,17 @@
 }
 else
 {
+    if (Model.Quote != null)
+    {
+        <div class="gt-card gt-quote mb-4">
+            <p class="mb-0 fst-italic">„@Model.Quote.Text"</p>
+            @if (!string.IsNullOrEmpty(Model.Quote.Author))
+            {
+                <p class="small text-gt-faint text-end mt-2 mb-0">- @Model.Quote.Author</p>
+            }
+        </div>
+    }
+
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-@Model.Lifts.Count g-3 mb-4">
         @foreach (var lift in Model.Lifts)
         {

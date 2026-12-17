@@ -54,6 +54,8 @@ namespace GymTracker.Controllers
             model.WeekVolumeByLift = ExerciseExtensions.All
                 .ToDictionary(e => e, e => thisWeek.Where(w => w.Exercise == e).Sum(w => w.Volume));
 
+            model.Quote = await PickQuoteAsync();
+
             model.Recent = workouts
                 .OrderByDescending(w => w.Date)
                 .ThenByDescending(w => w.CreatedAt)
@@ -61,6 +63,28 @@ namespace GymTracker.Controllers
                 .ToList();
 
             return View(model);
+        }
+
+        /// <summary>Losuje aktywny cytat z uwzględnieniem wagi.</summary>
+        private async Task<Quote?> PickQuoteAsync()
+        {
+            var quotes = await _context.Quotes.Where(q => q.Active).ToListAsync();
+            var total = quotes.Sum(q => Math.Max(1, q.Weight));
+            if (total == 0)
+            {
+                return null;
+            }
+
+            var roll = Random.Shared.Next(total);
+            foreach (var quote in quotes)
+            {
+                roll -= Math.Max(1, quote.Weight);
+                if (roll < 0)
+                {
+                    return quote;
+                }
+            }
+            return quotes.Last();
         }
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]

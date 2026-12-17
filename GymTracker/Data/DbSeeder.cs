@@ -26,6 +26,12 @@ namespace GymTracker.Data
             await EnsureUserAsync(userManager, "Admin", "Admin", "Administrator", null, isAdmin: true);
             await EnsureUserAsync(userManager, "Kamil", "Kamil", "Kamil", null, isAdmin: false);
             await EnsureUserAsync(userManager, "Kasia", "Kasia", "Kasia", null, isAdmin: false);
+
+            if (!db.Quotes.Any())
+            {
+                db.Quotes.AddRange(QuoteSeed.All());
+                await db.SaveChangesAsync();
+            }
         }
 
         private static async Task<AppUser> EnsureUserAsync(

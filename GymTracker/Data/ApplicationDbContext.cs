@@ -13,6 +13,7 @@ namespace GymTracker.Data
         }
 
         public DbSet<Workout> Workouts => Set<Workout>();
+        public DbSet<Quote> Quotes => Set<Quote>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
