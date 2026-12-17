@@ -3,8 +3,15 @@ using GymTracker.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Pola liczbowe formularzy wysyłają kropkę dziesiętną (np. 102.5),
+// dlatego wiązanie danych korzysta z kultury niezmiennej.
+// Daty i liczby w widokach formatuje po polsku klasa Helpers/Fmt.
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 
 // Baza SQLite - plik w folderze projektu, dzięki czemu cały projekt
 // można przenosić w jednym folderze (bez instalowania serwera bazy).

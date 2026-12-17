@@ -26,5 +26,8 @@ namespace GymTracker.Models
             }
         }
         #endregion
+
+        // Treningi użytkownika
+        public ICollection<Workout> Workouts { get; set; } = new List<Workout>();
     }
 }

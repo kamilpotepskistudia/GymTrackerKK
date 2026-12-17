@@ -92,3 +92,33 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.01em; }
   border-top: 1px solid var(--gt-border);
   font-size: .85rem;
 }
+
+/* ===== Wybór ćwiczenia ===== */
+.gt-lift-picker {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: .5rem;
+}
+.gt-lift-btn {
+  border: 1px solid var(--gt-border);
+  color: var(--gt-muted);
+  font-weight: 500;
+  border-radius: .6rem;
+}
+.gt-lift-btn:hover { color: var(--gt-text); border-color: var(--gt-faint); }
+.btn-check:checked + .gt-lift-btn {
+  background: var(--lift);
+  border-color: var(--lift);
+  color: #09090b;
+}
+.gt-dot {
+  display: inline-block;
+  width: .6rem;
+  height: .6rem;
+  border-radius: 50%;
+  background: var(--lift);
+}
+
+/* ===== Komunikaty ===== */
+.gt-alert-success { background: rgba(34, 197, 94, .12); border: 1px solid rgba(34, 197, 94, .35); color: #86efac; }
+.gt-alert-error { background: rgba(239, 68, 68, .12); border: 1px solid rgba(239, 68, 68, .35); color: #fca5a5; }

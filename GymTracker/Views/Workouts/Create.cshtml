@@ -1,0 +1,21 @@
+@model WorkoutFormViewModel
+@{
+    ViewData["Title"] = "Dodaj trening";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="gt-card p-4">
+            <h1 class="h4 mb-3">Dodaj trening</h1>
+            <form asp-action="Create" method="post">
+                <partial name="_WorkoutFormFields" model="Model" />
+                <button type="submit" class="btn btn-primary w-100 fw-semibold">Zapisz trening</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>gtOneRmPreview();</script>
+}
