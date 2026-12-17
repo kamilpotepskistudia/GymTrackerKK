@@ -1,0 +1,87 @@
+@model CalendarViewModel
+@{
+    ViewData["Title"] = "Kalendarz";
+    var weekDays = new[] { "Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd" };
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="gt-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <a class="btn btn-sm btn-outline-secondary" aria-label="Poprzedni miesiąc"
+                   asp-action="Index" asp-route-year="@Model.PreviousMonth.Year" asp-route-month="@Model.PreviousMonth.Month">&lsaquo;</a>
+                <span class="fw-semibold">@Model.Title</span>
+                <a class="btn btn-sm btn-outline-secondary" aria-label="Następny miesiąc"
+                   asp-action="Index" asp-route-year="@Model.NextMonth.Year" asp-route-month="@Model.NextMonth.Month">&rsaquo;</a>
+            </div>
+
+            <div class="gt-cal gt-cal-head mb-1">
+                @foreach (var wd in weekDays)
+                {
+                    <div>@wd</div>
+                }
+            </div>
+
+            <div class="gt-cal">
+                @for (var i = 0; i < Model.LeadingBlanks; i++)
+                {
+                    <div></div>
+                }
+                @for (var d = 1; d <= Model.DaysInMonth; d++)
+                {
+                    var date = new DateTime(Model.Year, Model.Month, d);
+                    var hasLifts = Model.LiftsByDay.TryGetValue(d, out var lifts);
+                    var isSelected = Model.SelectedDay == date;
+                    <a class="gt-cal-day @(hasLifts ? "has-workout" : "") @(isSelected ? "selected" : "")"
+                       asp-action="Index" asp-route-year="@Model.Year" asp-route-month="@Model.Month"
+                       asp-route-day="@date.ToString("yyyy-MM-dd")">
+                        <span>@d</span>
+                        @if (hasLifts && lifts != null)
+                        {
+                            <span class="gt-cal-dots">
+                                @foreach (var lift in lifts)
+                                {
+                                    <span class="gt-dot gt-dot-sm" style="--lift: var(--c-@lift.Key())"></span>
+                                }
+                            </span>
+                        }
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="gt-card h-100">
+            @if (Model.SelectedDay == null)
+            {
+                <h2 class="h6">Wybierz dzień</h2>
+                <p class="small text-gt-faint mb-0">Kliknij podświetlony dzień, aby zobaczyć szczegóły sesji.</p>
+            }
+            else
+            {
+                <h2 class="h6 mb-3">@Fmt.Date(Model.SelectedDay.Value)</h2>
+                if (Model.SelectedWorkouts.Count == 0)
+                {
+                    <p class="small text-gt-faint mb-0">Brak treningu tego dnia.</p>
+                }
+                foreach (var w in Model.SelectedWorkouts)
+                {
+                    <div class="gt-session mb-2">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-medium" style="color: var(--c-@w.Exercise.Key())">@w.Exercise.Label()</span>
+                            <span>
+                                @Fmt.Num(w.Weight) kg × @w.Reps
+                                <span class="text-gt-faint">(1RM @Fmt.Num(w.Estimated1RM))</span>
+                            </span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(w.Notes))
+                        {
+                            <div class="small text-gt-muted mt-1">@w.Notes</div>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

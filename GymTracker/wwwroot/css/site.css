@@ -150,3 +150,28 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.01em; }
 /* ===== Wykresy ===== */
 .gt-grid { stroke: var(--gt-border); }
 .gt-axis { fill: var(--gt-faint); }
+
+/* ===== Kalendarz ===== */
+.gt-cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: .3rem;
+}
+.gt-cal-head > div { text-align: center; font-size: .75rem; color: var(--gt-faint); }
+.gt-cal-day {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: .6rem;
+  color: var(--gt-faint);
+  text-decoration: none;
+  font-size: .9rem;
+}
+.gt-cal-day:hover { background: var(--gt-surface-2); color: var(--gt-text); }
+.gt-cal-day.has-workout { background: var(--gt-surface-2); color: var(--gt-text); font-weight: 600; }
+.gt-cal-day.selected { outline: 2px solid var(--gt-accent); }
+.gt-cal-dots { display: flex; gap: 2px; margin-top: 2px; }
+.gt-dot-sm { width: .4rem; height: .4rem; }
+.gt-session { border: 1px solid var(--gt-border); border-radius: .75rem; padding: .75rem; }
