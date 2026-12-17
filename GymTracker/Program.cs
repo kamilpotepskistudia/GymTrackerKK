@@ -1,9 +1,56 @@
+using GymTracker.Data;
+using GymTracker.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Baza SQLite - plik w folderze projektu, dzięki czemu cały projekt
+// można przenosić w jednym folderze (bez instalowania serwera bazy).
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+var sqlite = new SqliteConnectionStringBuilder(connectionString);
+if (!Path.IsPathRooted(sqlite.DataSource))
+{
+    sqlite.DataSource = Path.Combine(builder.Environment.ContentRootPath, sqlite.DataSource);
+}
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlite(sqlite.ToString()));
+
+builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
+    {
+        // Proste hasła (np. "Kasia") - wymagania złagodzone na potrzeby projektu.
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+        options.Password.RequiredLength = 4;
+        options.Password.RequiredUniqueChars = 1;
+
+        // Logowanie nazwą użytkownika - e-mail nie jest wymagany.
+        options.User.RequireUniqueEmail = false;
+        options.User.AllowedUserNameCharacters =
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+" +
+            "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ";
+        options.SignIn.RequireConfirmedAccount = false;
+    })
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddDefaultTokenProviders();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.LogoutPath = "/Account/Logout";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+});
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// Przy pierwszym uruchomieniu: utworzenie bazy, ról i kont startowych.
+await DbSeeder.SeedAsync(app.Services);
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -17,6 +64,7 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(

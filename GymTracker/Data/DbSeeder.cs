@@ -1,0 +1,62 @@
+using GymTracker.Models;
+using Microsoft.AspNetCore.Identity;
+
+namespace GymTracker.Data
+{
+    /// <summary>
+    /// Tworzy bazę danych (jeśli jej nie ma) oraz role i konta startowe.
+    /// </summary>
+    public static class DbSeeder
+    {
+        public static async Task SeedAsync(IServiceProvider services)
+        {
+            using var scope = services.CreateScope();
+            var provider = scope.ServiceProvider;
+
+            var db = provider.GetRequiredService<ApplicationDbContext>();
+            await db.Database.EnsureCreatedAsync();
+
+            var roleManager = provider.GetRequiredService<RoleManager<IdentityRole>>();
+            if (!await roleManager.RoleExistsAsync(Roles.Admin))
+            {
+                await roleManager.CreateAsync(new IdentityRole(Roles.Admin));
+            }
+
+            var userManager = provider.GetRequiredService<UserManager<AppUser>>();
+            await EnsureUserAsync(userManager, "Admin", "Admin", "Administrator", null, isAdmin: true);
+            await EnsureUserAsync(userManager, "Kamil", "Kamil", "Kamil", null, isAdmin: false);
+            await EnsureUserAsync(userManager, "Kasia", "Kasia", "Kasia", null, isAdmin: false);
+        }
+
+        private static async Task<AppUser> EnsureUserAsync(
+            UserManager<AppUser> userManager,
+            string userName, string password,
+            string? firstName, string? lastName, bool isAdmin)
+        {
+            var user = await userManager.FindByNameAsync(userName);
+            if (user == null)
+            {
+                user = new AppUser
+                {
+                    UserName = userName,
+                    FirstName = firstName,
+                    LastName = lastName
+                };
+                var result = await userManager.CreateAsync(user, password);
+                if (!result.Succeeded)
+                {
+                    throw new InvalidOperationException(
+                        $"Nie udało się utworzyć konta {userName}: " +
+                        string.Join("; ", result.Errors.Select(e => e.Description)));
+                }
+            }
+
+            if (isAdmin && !await userManager.IsInRoleAsync(user, Roles.Admin))
+            {
+                await userManager.AddToRoleAsync(user, Roles.Admin);
+            }
+
+            return user;
+        }
+    }
+}
