@@ -1,4 +1,5 @@
 using GymTracker.Data;
+using GymTracker.Helpers;
 using GymTracker.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -46,6 +47,12 @@ namespace GymTracker.Controllers
                     Series = sets.Select(w => w.Estimated1RM).ToList()
                 });
             }
+
+            var thisWeek = workouts.Where(w => w.Date >= Dates.WeekStart(DateTime.Today)).ToList();
+            model.WeekVolume = thisWeek.Sum(w => w.Volume);
+            model.TotalVolume = workouts.Sum(w => w.Volume);
+            model.WeekVolumeByLift = ExerciseExtensions.All
+                .ToDictionary(e => e, e => thisWeek.Where(w => w.Exercise == e).Sum(w => w.Volume));
 
             model.Recent = workouts
                 .OrderByDescending(w => w.Date)

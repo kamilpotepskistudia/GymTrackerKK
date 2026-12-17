@@ -45,6 +45,11 @@ namespace GymTracker.Models
         [NotMapped]
         [Display(Name = "Szac. 1RM")]
         public double Estimated1RM => OneRepMax.Estimate(Weight, Reps);
+
+        /// <summary>Objętość serii: ciężar × powtórzenia.</summary>
+        [NotMapped]
+        [Display(Name = "Objętość")]
+        public double Volume => Weight * Reps;
         #endregion
     }
 }

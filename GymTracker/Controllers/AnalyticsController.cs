@@ -33,7 +33,8 @@ namespace GymTracker.Controllers
                     .Select(e => new ChartSeries { Key = e.Key(), Label = e.Label() })
                     .ToList(),
                 OneRm = ByDay(workouts, w => w.Estimated1RM),
-                Weight = ByDay(workouts, w => w.Weight)
+                Weight = ByDay(workouts, w => w.Weight),
+                Volume = ByWeek(workouts)
             };
 
             return View(model);
@@ -51,6 +52,22 @@ namespace GymTracker.Controllers
                     Label = Fmt.DayMonth(g.Key),
                     Values = g.GroupBy(w => w.Exercise)
                               .ToDictionary(e => e.Key.Key(), e => e.Max(value))
+                })
+                .ToList();
+        }
+
+        /// <summary>Dla każdego tygodnia: suma objętości danego ćwiczenia.</summary>
+        private static List<ChartPoint> ByWeek(List<Workout> workouts)
+        {
+            return workouts
+                .GroupBy(w => Dates.WeekStart(w.Date))
+                .OrderBy(g => g.Key)
+                .Select(g => new ChartPoint
+                {
+                    Date = g.Key.ToString("yyyy-MM-dd"),
+                    Label = Fmt.DayMonth(g.Key),
+                    Values = g.GroupBy(w => w.Exercise)
+                              .ToDictionary(e => e.Key.Key(), e => e.Sum(w => w.Volume))
                 })
                 .ToList();
         }

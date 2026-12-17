@@ -39,6 +39,28 @@ else
         }
     </div>
 
+    <div class="gt-card mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <h2 class="h6 text-gt-muted mb-0">Objętość w tym tygodniu</h2>
+            <span class="small text-gt-faint">łącznie: @Fmt.Int(Model.TotalVolume) kg</span>
+        </div>
+        <div class="gt-volume-number mb-3">@Fmt.Int(Model.WeekVolume) <span class="fs-6 fw-medium text-gt-faint">kg</span></div>
+        <div class="row row-cols-2 row-cols-md-4 g-2">
+            @foreach (var item in Model.WeekVolumeByLift)
+            {
+                <div class="col">
+                    <div class="gt-mini-box">
+                        <div class="small text-gt-muted d-flex align-items-center gap-2">
+                            <span class="gt-dot gt-dot-sm" style="--lift: var(--c-@item.Key.Key())"></span>@item.Key.Label()
+                        </div>
+                        <div class="fw-semibold mt-1">@Fmt.Int(item.Value) kg</div>
+                    </div>
+                </div>
+            }
+        </div>
+        <p class="small text-gt-faint mt-3 mb-0">Objętość = ciężar × powtórzenia. Tydzień liczony od poniedziałku.</p>
+    </div>
+
     <div class="gt-card">
         <h2 class="h6 text-gt-muted mb-2">Ostatnie treningi</h2>
         @if (Model.Recent.Count == 0)

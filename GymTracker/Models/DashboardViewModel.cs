@@ -20,5 +20,13 @@ namespace GymTracker.Models
         public List<LiftSummary> Lifts { get; set; } = new();
 
         public List<Workout> Recent { get; set; } = new();
+
+        /// <summary>Objętość w bieżącym tygodniu (od poniedziałku).</summary>
+        public double WeekVolume { get; set; }
+
+        /// <summary>Objętość ze wszystkich treningów.</summary>
+        public double TotalVolume { get; set; }
+
+        public Dictionary<Exercise, double> WeekVolumeByLift { get; set; } = new();
     }
 }

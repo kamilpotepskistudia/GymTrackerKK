@@ -8,6 +8,7 @@
     <div class="btn-group gt-toggle" role="group" aria-label="Wybór miary">
         <button type="button" class="btn btn-sm active" data-metric="oneRm">Szac. 1RM</button>
         <button type="button" class="btn btn-sm" data-metric="weight">Ciężar</button>
+        <button type="button" class="btn btn-sm" data-metric="volume">Obj. tyg.</button>
     </div>
 </div>
 
@@ -23,7 +24,8 @@
         const gtData = @Json.Serialize(Model);
         const gtNotes = {
             oneRm: 'Szacowany 1RM wzorem Epleya: ciężar × (1 + powtórzenia / 30). Dla każdej daty najlepsza wartość dnia.',
-            weight: 'Największy ciężar podniesiony danego dnia.'
+            weight: 'Największy ciężar podniesiony danego dnia.',
+            volume: 'Objętość = ciężar × powtórzenia, zsumowana tygodniowo (od poniedziałku) dla każdego ćwiczenia.'
         };
 
         function gtShowMetric(metric) {

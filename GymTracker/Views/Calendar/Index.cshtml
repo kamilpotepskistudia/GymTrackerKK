@@ -61,6 +61,13 @@
             else
             {
                 <h2 class="h6 mb-3">@Fmt.Date(Model.SelectedDay.Value)</h2>
+                if (Model.SelectedWorkouts.Count > 0)
+                {
+                    <div class="d-flex justify-content-between align-items-center gt-session mb-3">
+                        <span class="small text-gt-muted">Objętość dnia</span>
+                        <span class="fw-semibold">@Fmt.Int(Model.SelectedWorkouts.Sum(w => w.Volume)) kg</span>
+                    </div>
+                }
                 if (Model.SelectedWorkouts.Count == 0)
                 {
                     <p class="small text-gt-faint mb-0">Brak treningu tego dnia.</p>

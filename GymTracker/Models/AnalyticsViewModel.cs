@@ -29,5 +29,8 @@ namespace GymTracker.Models
 
         /// <summary>Największy ciężar danego dnia.</summary>
         public List<ChartPoint> Weight { get; set; } = new();
+
+        /// <summary>Suma objętości w kolejnych tygodniach (od poniedziałku).</summary>
+        public List<ChartPoint> Volume { get; set; } = new();
     }
 }
