@@ -216,3 +216,14 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.01em; }
 .gt-theme-toggle .gt-icon-moon { display: none; }
 [data-theme="light"] .gt-theme-toggle .gt-icon-sun { display: none; }
 [data-theme="light"] .gt-theme-toggle .gt-icon-moon { display: inline; }
+
+/* ===== Zdjęcia ===== */
+.gt-thumb {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: .4rem;
+  border: 1px solid var(--gt-border);
+  flex-shrink: 0;
+}
+.gt-thumb-lg { width: auto; height: 7rem; max-width: 100%; }

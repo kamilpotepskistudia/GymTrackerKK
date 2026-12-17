@@ -79,6 +79,12 @@
                         {
                             <div class="small text-gt-muted mt-1">@w.Notes</div>
                         }
+                        @if (!string.IsNullOrEmpty(w.PhotoPath))
+                        {
+                            <a href="@w.PhotoPath" target="_blank">
+                                <img src="@w.PhotoPath" alt="Zdjęcie treningu" class="gt-thumb gt-thumb-lg mt-2" />
+                            </a>
+                        }
                     </div>
                 }
             }

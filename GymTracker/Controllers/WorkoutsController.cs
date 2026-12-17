@@ -13,11 +13,29 @@ namespace GymTracker.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<AppUser> _userManager;
+        private readonly PhotoStorage _photos;
 
-        public WorkoutsController(ApplicationDbContext context, UserManager<AppUser> userManager)
+        public WorkoutsController(ApplicationDbContext context, UserManager<AppUser> userManager,
+            PhotoStorage photos)
         {
             _context = context;
             _userManager = userManager;
+            _photos = photos;
+        }
+
+        /// <summary>Sprawdza przesłane zdjęcie i dopisuje ewentualny błąd do ModelState.</summary>
+        private void ValidatePhoto(WorkoutFormViewModel model)
+        {
+            if (model.Photo == null)
+            {
+                return;
+            }
+
+            var error = _photos.Validate(model.Photo);
+            if (error != null)
+            {
+                ModelState.AddModelError(nameof(model.Photo), error);
+            }
         }
 
         private string CurrentUserId => _userManager.GetUserId(User)!;
@@ -53,6 +71,7 @@ namespace GymTracker.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(WorkoutFormViewModel model)
         {
+            ValidatePhoto(model);
             if (!ModelState.IsValid)
             {
                 return View(model);
@@ -67,6 +86,11 @@ namespace GymTracker.Controllers
                 Reps = model.Reps!.Value,
                 Notes = string.IsNullOrWhiteSpace(model.Notes) ? null : model.Notes.Trim()
             };
+
+            if (model.Photo != null)
+            {
+                workout.PhotoPath = await _photos.SaveAsync(model.Photo, CurrentUserId);
+            }
 
             _context.Workouts.Add(workout);
             await _context.SaveChangesAsync();
@@ -92,7 +116,8 @@ namespace GymTracker.Controllers
                 Exercise = workout.Exercise,
                 Weight = workout.Weight,
                 Reps = workout.Reps,
-                Notes = workout.Notes
+                Notes = workout.Notes,
+                ExistingPhoto = workout.PhotoPath
             });
         }
 
@@ -107,9 +132,11 @@ namespace GymTracker.Controllers
                 return NotFound();
             }
 
+            ValidatePhoto(model);
             if (!ModelState.IsValid)
             {
                 model.Id = id;
+                model.ExistingPhoto = workout.PhotoPath;
                 return View(model);
             }
 
@@ -118,6 +145,18 @@ namespace GymTracker.Controllers
             workout.Weight = model.Weight!.Value;
             workout.Reps = model.Reps!.Value;
             workout.Notes = string.IsNullOrWhiteSpace(model.Notes) ? null : model.Notes.Trim();
+
+            if (model.Photo != null)
+            {
+                var newPath = await _photos.SaveAsync(model.Photo, CurrentUserId);
+                _photos.Delete(workout.PhotoPath);
+                workout.PhotoPath = newPath;
+            }
+            else if (model.RemovePhoto)
+            {
+                _photos.Delete(workout.PhotoPath);
+                workout.PhotoPath = null;
+            }
 
             await _context.SaveChangesAsync();
 
@@ -147,6 +186,7 @@ namespace GymTracker.Controllers
             {
                 _context.Workouts.Remove(workout);
                 await _context.SaveChangesAsync();
+                _photos.Delete(workout.PhotoPath);
                 TempData["Message"] = "Usunięto trening.";
             }
 
@@ -171,6 +211,10 @@ namespace GymTracker.Controllers
 
             _context.Workouts.RemoveRange(selected);
             await _context.SaveChangesAsync();
+            foreach (var w in selected)
+            {
+                _photos.Delete(w.PhotoPath);
+            }
 
             TempData["Message"] = $"Usunięto zaznaczone treningi: {selected.Count}.";
             return RedirectToAction(nameof(Index));

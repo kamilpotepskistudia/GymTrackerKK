@@ -29,5 +29,14 @@ namespace GymTracker.Models
         [DataType(DataType.MultilineText)]
         [Display(Name = "Notatka (opcjonalnie)")]
         public string? Notes { get; set; }
+
+        [Display(Name = "Zdjęcie (opcjonalnie)")]
+        public IFormFile? Photo { get; set; }
+
+        /// <summary>Obecne zdjęcie (przy edycji).</summary>
+        public string? ExistingPhoto { get; set; }
+
+        [Display(Name = "Usuń zdjęcie")]
+        public bool RemovePhoto { get; set; }
     }
 }

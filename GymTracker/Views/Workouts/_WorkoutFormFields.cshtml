@@ -43,3 +43,24 @@
     <textarea asp-for="Notes" rows="2" class="form-control"></textarea>
     <span asp-validation-for="Notes" class="text-danger small"></span>
 </div>
+
+<div class="mb-3">
+    <label asp-for="Photo" class="form-label"></label>
+    @if (!string.IsNullOrEmpty(Model.ExistingPhoto))
+    {
+        <div class="d-flex align-items-center gap-3 mb-2">
+            <a href="@Model.ExistingPhoto" target="_blank">
+                <img src="@Model.ExistingPhoto" alt="Zdjęcie treningu" class="gt-thumb gt-thumb-lg" />
+            </a>
+            <div class="form-check">
+                <input asp-for="RemovePhoto" class="form-check-input" />
+                <label asp-for="RemovePhoto" class="form-check-label small"></label>
+            </div>
+        </div>
+        <input type="hidden" asp-for="ExistingPhoto" />
+    }
+    <input asp-for="Photo" type="file" accept="image/*" class="form-control" id="photoInput" />
+    <img id="photoPreview" class="gt-thumb gt-thumb-lg mt-2" alt="" hidden />
+    <div class="small text-gt-faint mt-1" id="photoInfo"></div>
+    <span asp-validation-for="Photo" class="text-danger small"></span>
+</div>

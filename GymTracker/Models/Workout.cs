@@ -32,6 +32,11 @@ namespace GymTracker.Models
         [Display(Name = "Notatka")]
         public string? Notes { get; set; }
 
+        /// <summary>Adres zdjęcia w wwwroot/uploads (opcjonalnie).</summary>
+        [MaxLength(200)]
+        [Display(Name = "Zdjęcie")]
+        public string? PhotoPath { get; set; }
+
         [Display(Name = "Dodano")]
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

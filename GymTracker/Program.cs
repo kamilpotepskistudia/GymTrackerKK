@@ -1,4 +1,5 @@
 using GymTracker.Data;
+using GymTracker.Helpers;
 using GymTracker.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
@@ -52,6 +53,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Account/AccessDenied";
 });
 
+builder.Services.AddSingleton<PhotoStorage>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

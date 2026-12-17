@@ -119,3 +119,48 @@ function gtToggleTheme() {
     // wykresy odczytują kolory ze stylów - odśwież je
     document.dispatchEvent(new Event('gt-theme-changed'));
 }
+
+/** Zmniejsza zdjęcie w przeglądarce (dłuższy bok maks. maxDim px, JPEG). */
+function gtCompressImage(file, maxDim, quality) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+            URL.revokeObjectURL(url);
+            let w = img.naturalWidth, h = img.naturalHeight;
+            if (w >= h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else if (h > w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            canvas.toBlob(b => b ? resolve(b) : reject(new Error('kompresja')), 'image/jpeg', quality);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('odczyt')); };
+        img.src = url;
+    });
+}
+
+/** Pole zdjęcia: kompresja przed wysłaniem i podgląd. */
+function gtPhotoInput() {
+    const input = document.getElementById('photoInput');
+    if (!input) return;
+    const preview = document.getElementById('photoPreview');
+    const info = document.getElementById('photoInfo');
+    input.addEventListener('change', async () => {
+        const file = input.files && input.files[0];
+        if (!file) { preview.hidden = true; info.textContent = ''; return; }
+        try {
+            const blob = await gtCompressImage(file, 1280, 0.7);
+            const name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+            const dt = new DataTransfer();
+            dt.items.add(new File([blob], name, { type: 'image/jpeg' }));
+            input.files = dt.files;
+            info.textContent = 'Zdjęcie zmniejszone do ' + Math.round(blob.size / 1024) + ' kB.';
+            preview.src = URL.createObjectURL(blob);
+        } catch (e) {
+            info.textContent = 'Nie udało się zmniejszyć zdjęcia - zostanie wysłane oryginalne.';
+            preview.src = URL.createObjectURL(file);
+        }
+        preview.hidden = false;
+    });
+}

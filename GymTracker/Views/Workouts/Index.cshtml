@@ -34,6 +34,10 @@
         <div class="gt-history-row">
             <input type="checkbox" class="form-check-input mt-0 gt-select" name="ids" value="@w.Id" aria-label="Zaznacz trening" />
             <span class="gt-dot" style="--lift: var(--c-@w.Exercise.Key())"></span>
+            @if (!string.IsNullOrEmpty(w.PhotoPath))
+            {
+                <a href="@w.PhotoPath" target="_blank"><img src="@w.PhotoPath" alt="Zdjęcie" class="gt-thumb" /></a>
+            }
             <div class="flex-grow-1 min-w-0">
                 <div class="fw-medium">@w.Exercise.Label() · @Fmt.Num(w.Weight) kg × @w.Reps</div>
                 <div class="small text-gt-faint text-truncate">
