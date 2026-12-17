@@ -59,6 +59,12 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Settings" asp-action="Index">Ustawienia</a>
                             </li>
+                            @if (User.IsInRole(Roles.Admin))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Admin" asp-action="Index">Administracja</a>
+                                </li>
+                            }
                         }
                     </ul>
                     <button type="button" class="btn btn-sm btn-outline-secondary gt-theme-toggle me-md-2 my-2 my-md-0"

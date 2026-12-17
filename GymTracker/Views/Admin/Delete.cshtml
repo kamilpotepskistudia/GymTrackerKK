@@ -1,0 +1,21 @@
+@model AppUser
+@{
+    ViewData["Title"] = "Usuń użytkownika";
+    var workoutCount = (int)(ViewData["WorkoutCount"] ?? 0);
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="gt-card p-4">
+            <h1 class="h4">Usunąć konto @Model.UserName?</h1>
+            <p class="text-gt-muted">
+                Razem z kontem zostaną usunięte wszystkie treningi użytkownika (@workoutCount) i ich zdjęcia.
+                Tej operacji nie można cofnąć.
+            </p>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                <a class="btn btn-outline-secondary flex-fill" asp-action="Index">Anuluj</a>
+                <button type="submit" class="btn btn-danger flex-fill fw-semibold">Usuń konto</button>
+            </form>
+        </div>
+    </div>
+</div>

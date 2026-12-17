@@ -237,3 +237,9 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.01em; }
 
 /* ===== Ustawienia ===== */
 .gt-color { width: 3rem; height: 2rem; padding: .15rem; background: transparent; }
+
+/* ===== Administracja ===== */
+.gt-badge-admin { background: rgba(37, 99, 235, .18); color: #93c5fd; font-weight: 500; }
+.gt-badge-user { background: var(--gt-surface-2); color: var(--gt-muted); font-weight: 500; }
+[data-theme="light"] .gt-badge-admin { color: #1d4ed8; }
+.table thead th { color: var(--gt-faint); font-weight: 500; font-size: .8rem; }
