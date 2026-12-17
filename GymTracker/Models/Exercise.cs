@@ -11,7 +11,10 @@ namespace GymTracker.Models
         Bench = 1,
 
         [Display(Name = "Martwy ciąg")]
-        Deadlift = 2
+        Deadlift = 2,
+
+        [Display(Name = "OHP")]
+        Ohp = 3
     }
 
     public static class ExerciseExtensions
@@ -25,6 +28,7 @@ namespace GymTracker.Models
             Exercise.Squat => "Przysiad",
             Exercise.Bench => "Wyciskanie",
             Exercise.Deadlift => "Martwy ciąg",
+            Exercise.Ohp => "OHP",
             _ => exercise.ToString()
         };
 
