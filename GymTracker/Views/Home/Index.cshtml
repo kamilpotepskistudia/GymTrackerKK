@@ -1,10 +1,10 @@
-@using Microsoft.AspNetCore.Identity
-@inject SignInManager<AppUser> SignInManager
+@model DashboardViewModel?
+@using System.Globalization
 @{
     ViewData["Title"] = "Pulpit";
 }
 
-@if (!SignInManager.IsSignedIn(User))
+@if (Model == null)
 {
     <div class="gt-card text-center py-5">
         <img src="~/graphic/logo.svg" alt="" width="64" height="64" class="gt-logo mb-3" />
@@ -15,8 +15,45 @@
 }
 else
 {
-    <div class="gt-card">
-        <h1 class="h4 mb-1">Witaj, @User.Identity?.Name!</h1>
-        <p class="text-gt-muted mb-0">Tu pojawi się podsumowanie Twoich treningów.</p>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-@Model.Lifts.Count g-3 mb-4">
+        @foreach (var lift in Model.Lifts)
+        {
+            var key = lift.Exercise.Key();
+            <div class="col">
+                <div class="gt-card h-100" style="--lift: var(--c-@key)">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small fw-medium text-gt-muted">@lift.Exercise.Label()</span>
+                        <span class="gt-dot"></span>
+                    </div>
+                    <div class="d-flex align-items-end gap-2">
+                        <span class="gt-big-number">@(lift.Best1RM > 0 ? Fmt.Num(lift.Best1RM) : "-")</span>
+                        <span class="small text-gt-faint mb-2">kg szac. 1RM</span>
+                    </div>
+                    <div class="small text-gt-faint mb-3">
+                        Najcięższa seria: <b class="gt-strong">@(lift.Heaviest > 0 ? Fmt.Num(lift.Heaviest) + " kg" : "-")</b>
+                    </div>
+                    <div class="gt-spark" data-lift="@key"
+                         data-values="@string.Join(",", lift.Series.Select(v => v.ToString(CultureInfo.InvariantCulture)))"></div>
+                </div>
+            </div>
+        }
     </div>
+
+    <div class="gt-card">
+        <h2 class="h6 text-gt-muted mb-2">Ostatnie treningi</h2>
+        @if (Model.Recent.Count == 0)
+        {
+            <p class="text-gt-faint mb-0">
+                Brak wpisów. <a asp-controller="Workouts" asp-action="Create">Dodaj pierwszy trening</a>.
+            </p>
+        }
+        @foreach (var workout in Model.Recent)
+        {
+            <partial name="_WorkoutRow" model="workout" />
+        }
+    </div>
+}
+
+@section Scripts {
+    <script>gtSparklines();</script>
 }

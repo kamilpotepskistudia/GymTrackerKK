@@ -1,0 +1,15 @@
+@model Workout
+
+<div class="d-flex align-items-center justify-content-between py-2 gt-row">
+    <div class="d-flex align-items-center gap-3">
+        <span class="gt-dot" style="--lift: var(--c-@Model.Exercise.Key())"></span>
+        <div>
+            <div class="fw-medium">@Model.Exercise.Label()</div>
+            <div class="small text-gt-faint">@Fmt.ShortDate(Model.Date)</div>
+        </div>
+    </div>
+    <div class="text-end">
+        <div class="fw-semibold">@Fmt.Num(Model.Weight) kg × @Model.Reps</div>
+        <div class="small text-gt-faint">1RM @Fmt.Num(Model.Estimated1RM) kg</div>
+    </div>
+</div>
