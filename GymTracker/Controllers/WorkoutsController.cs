@@ -4,6 +4,7 @@ using GymTracker.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace GymTracker.Controllers
 {
@@ -20,6 +21,26 @@ namespace GymTracker.Controllers
         }
 
         private string CurrentUserId => _userManager.GetUserId(User)!;
+
+        /// <summary>Trening zalogowanego użytkownika (null, jeśli nie istnieje lub należy do kogoś innego).</summary>
+        private Task<Workout?> FindOwnAsync(int id)
+        {
+            var userId = CurrentUserId;
+            return _context.Workouts.FirstOrDefaultAsync(w => w.Id == id && w.UserId == userId);
+        }
+
+        // GET: Workouts
+        public async Task<IActionResult> Index()
+        {
+            var userId = CurrentUserId;
+            var workouts = await _context.Workouts
+                .Where(w => w.UserId == userId)
+                .OrderByDescending(w => w.Date)
+                .ThenByDescending(w => w.CreatedAt)
+                .ToListAsync();
+
+            return View(workouts);
+        }
 
         // GET: Workouts/Create
         public IActionResult Create()
@@ -53,6 +74,106 @@ namespace GymTracker.Controllers
             TempData["Message"] =
                 $"Zapisano trening: {workout.Exercise.Label()} {Fmt.Num(workout.Weight)} kg × {workout.Reps}.";
             return RedirectToAction(nameof(Create));
+        }
+
+        // GET: Workouts/Edit/5
+        public async Task<IActionResult> Edit(int id)
+        {
+            var workout = await FindOwnAsync(id);
+            if (workout == null)
+            {
+                return NotFound();
+            }
+
+            return View(new WorkoutFormViewModel
+            {
+                Id = workout.Id,
+                Date = workout.Date,
+                Exercise = workout.Exercise,
+                Weight = workout.Weight,
+                Reps = workout.Reps,
+                Notes = workout.Notes
+            });
+        }
+
+        // POST: Workouts/Edit/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, WorkoutFormViewModel model)
+        {
+            var workout = await FindOwnAsync(id);
+            if (workout == null)
+            {
+                return NotFound();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                model.Id = id;
+                return View(model);
+            }
+
+            workout.Date = model.Date.Date;
+            workout.Exercise = model.Exercise;
+            workout.Weight = model.Weight!.Value;
+            workout.Reps = model.Reps!.Value;
+            workout.Notes = string.IsNullOrWhiteSpace(model.Notes) ? null : model.Notes.Trim();
+
+            await _context.SaveChangesAsync();
+
+            TempData["Message"] = "Zapisano zmiany w treningu.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // GET: Workouts/Delete/5
+        public async Task<IActionResult> Delete(int id)
+        {
+            var workout = await FindOwnAsync(id);
+            if (workout == null)
+            {
+                return NotFound();
+            }
+
+            return View(workout);
+        }
+
+        // POST: Workouts/Delete/5
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var workout = await FindOwnAsync(id);
+            if (workout != null)
+            {
+                _context.Workouts.Remove(workout);
+                await _context.SaveChangesAsync();
+                TempData["Message"] = "Usunięto trening.";
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // POST: Workouts/DeleteSelected
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteSelected(int[] ids)
+        {
+            if (ids == null || ids.Length == 0)
+            {
+                TempData["Error"] = "Nie zaznaczono żadnego treningu.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var userId = CurrentUserId;
+            var selected = await _context.Workouts
+                .Where(w => w.UserId == userId && ids.Contains(w.Id))
+                .ToListAsync();
+
+            _context.Workouts.RemoveRange(selected);
+            await _context.SaveChangesAsync();
+
+            TempData["Message"] = $"Usunięto zaznaczone treningi: {selected.Count}.";
+            return RedirectToAction(nameof(Index));
         }
     }
 }

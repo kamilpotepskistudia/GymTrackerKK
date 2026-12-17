@@ -1,0 +1,32 @@
+@model Workout
+@{
+    ViewData["Title"] = "Usuń trening";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="gt-card p-4">
+            <h1 class="h4">Usunąć ten trening?</h1>
+            <p class="text-gt-muted">Tej operacji nie można cofnąć.</p>
+
+            <dl class="row mb-4">
+                <dt class="col-5 text-gt-faint fw-normal">@Html.DisplayNameFor(m => m.Date)</dt>
+                <dd class="col-7">@Fmt.Date(Model.Date)</dd>
+                <dt class="col-5 text-gt-faint fw-normal">@Html.DisplayNameFor(m => m.Exercise)</dt>
+                <dd class="col-7">@Model.Exercise.Label()</dd>
+                <dt class="col-5 text-gt-faint fw-normal">Seria</dt>
+                <dd class="col-7">@Fmt.Num(Model.Weight) kg × @Model.Reps</dd>
+                @if (!string.IsNullOrEmpty(Model.Notes))
+                {
+                    <dt class="col-5 text-gt-faint fw-normal">@Html.DisplayNameFor(m => m.Notes)</dt>
+                    <dd class="col-7">@Model.Notes</dd>
+                }
+            </dl>
+
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                <a class="btn btn-outline-secondary flex-fill" asp-action="Index">Anuluj</a>
+                <button type="submit" class="btn btn-danger flex-fill fw-semibold">Usuń</button>
+            </form>
+        </div>
+    </div>
+</div>

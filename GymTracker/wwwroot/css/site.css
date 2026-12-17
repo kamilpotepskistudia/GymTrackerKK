@@ -175,3 +175,18 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.01em; }
 .gt-cal-dots { display: flex; gap: 2px; margin-top: 2px; }
 .gt-dot-sm { width: .4rem; height: .4rem; }
 .gt-session { border: 1px solid var(--gt-border); border-radius: .75rem; padding: .75rem; }
+
+/* ===== Historia ===== */
+.gt-history-row {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem;
+  border: 1px solid var(--gt-border);
+  border-radius: .75rem;
+  margin-bottom: .5rem;
+  background: var(--gt-surface);
+}
+.btn-gt-danger { color: #f87171; border-color: rgba(239, 68, 68, .4); }
+.btn-gt-danger:hover { background: rgba(239, 68, 68, .15); color: #fca5a5; border-color: rgba(239, 68, 68, .6); }
+.min-w-0 { min-width: 0; }

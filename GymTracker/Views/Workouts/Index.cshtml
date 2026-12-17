@@ -1,0 +1,71 @@
+@model List<Workout>
+@{
+    ViewData["Title"] = "Historia";
+}
+
+<form asp-action="DeleteSelected" method="post" id="historyForm"
+      onsubmit="return confirm('Usunąć zaznaczone treningi? Tej operacji nie można cofnąć.');">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h4 mb-0">Historia (@Model.Count)</h1>
+        @if (Model.Count > 0)
+        {
+            <div class="d-flex align-items-center gap-3">
+                <label class="small text-gt-muted d-flex align-items-center gap-2 mb-0">
+                    <input type="checkbox" class="form-check-input mt-0" id="selectAll" />
+                    Zaznacz wszystkie
+                </label>
+                <button type="submit" class="btn btn-sm btn-outline-secondary btn-gt-danger" id="deleteSelected" disabled>
+                    Usuń zaznaczone
+                </button>
+            </div>
+        }
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="gt-card text-center text-gt-faint py-5">
+            Brak treningów. <a asp-action="Create">Dodaj pierwszy trening</a>.
+        </div>
+    }
+
+    @foreach (var w in Model)
+    {
+        <div class="gt-history-row">
+            <input type="checkbox" class="form-check-input mt-0 gt-select" name="ids" value="@w.Id" aria-label="Zaznacz trening" />
+            <span class="gt-dot" style="--lift: var(--c-@w.Exercise.Key())"></span>
+            <div class="flex-grow-1 min-w-0">
+                <div class="fw-medium">@w.Exercise.Label() · @Fmt.Num(w.Weight) kg × @w.Reps</div>
+                <div class="small text-gt-faint text-truncate">
+                    @Fmt.ShortDate(w.Date) · 1RM @Fmt.Num(w.Estimated1RM) kg
+                    @if (!string.IsNullOrEmpty(w.Notes))
+                    {
+                        <text> · @w.Notes</text>
+                    }
+                </div>
+            </div>
+            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@w.Id">Edytuj</a>
+            <a class="btn btn-sm btn-outline-secondary btn-gt-danger" asp-action="Delete" asp-route-id="@w.Id">Usuń</a>
+        </div>
+    }
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+            const all = document.getElementById('selectAll');
+            const btn = document.getElementById('deleteSelected');
+            const boxes = Array.from(document.querySelectorAll('.gt-select'));
+            if (!all || !btn) return;
+            const refresh = () => {
+                const n = boxes.filter(b => b.checked).length;
+                btn.disabled = n === 0;
+                btn.textContent = n > 0 ? 'Usuń zaznaczone (' + n + ')' : 'Usuń zaznaczone';
+                all.checked = n > 0 && n === boxes.length;
+            };
+            all.addEventListener('change', () => { boxes.forEach(b => b.checked = all.checked); refresh(); });
+            boxes.forEach(b => b.addEventListener('change', refresh));
+            refresh();
+        })();
+    </script>
+}
