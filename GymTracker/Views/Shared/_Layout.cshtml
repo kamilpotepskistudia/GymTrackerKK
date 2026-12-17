@@ -13,6 +13,9 @@
         // Zapamiętany motyw ustawiany przed wyświetleniem strony (bez mignięcia).
         try {
             if (localStorage.getItem('gt-theme') === 'light') document.documentElement.setAttribute('data-theme', 'light');
+            // Własne kolory ćwiczeń z Ustawień
+            const s = JSON.parse(localStorage.getItem('gt-settings') || '{}');
+            Object.entries(s.colors || {}).forEach(([k, v]) => document.documentElement.style.setProperty('--c-' + k, v));
         } catch (e) { }
     </script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -52,6 +55,9 @@
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Calendar" asp-action="Index">Kalendarz</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Settings" asp-action="Index">Ustawienia</a>
                             </li>
                         }
                     </ul>

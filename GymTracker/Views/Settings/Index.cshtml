@@ -1,0 +1,77 @@
+@{
+    ViewData["Title"] = "Ustawienia";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <h1 class="h4 mb-3">Ustawienia</h1>
+
+        <div class="gt-card mb-3">
+            <h2 class="h6 text-gt-muted mb-3">Kolory ćwiczeń</h2>
+            @foreach (var exercise in ExerciseExtensions.All)
+            {
+                <div class="d-flex justify-content-between align-items-center py-1">
+                    <span class="d-flex align-items-center gap-2">
+                        <span class="gt-dot" style="--lift: var(--c-@exercise.Key())"></span>
+                        @exercise.Label()
+                    </span>
+                    <input type="color" class="form-control form-control-color gt-color" data-lift="@exercise.Key()"
+                           title="Kolor: @exercise.Label()" />
+                </div>
+            }
+        </div>
+
+        <div class="gt-card mb-3">
+            <h2 class="h6 text-gt-muted mb-1">Wykresy na pulpicie</h2>
+            <p class="small text-gt-faint mb-3">Ile ostatnich serii widać naraz. Starsze przewijasz w bok.</p>
+            <div class="d-flex align-items-center gap-3">
+                <input type="range" class="form-range flex-grow-1" min="3" max="60" id="dashPoints" />
+                <span class="fw-semibold" style="width: 2.5rem; text-align: right;" id="dashPointsValue"></span>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="resetSettings">Przywróć domyślne</button>
+            <span class="small text-gt-faint">Zapis na tym urządzeniu</span>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const settings = gtSettings();
+            const points = document.getElementById('dashPoints');
+            const pointsValue = document.getElementById('dashPointsValue');
+
+            function fill() {
+                const s = gtSettings();
+                document.querySelectorAll('.gt-color').forEach(input => input.value = s.colors[input.dataset.lift]);
+                points.value = s.dashPoints;
+                pointsValue.textContent = s.dashPoints;
+            }
+
+            document.querySelectorAll('.gt-color').forEach(input =>
+                input.addEventListener('input', () => {
+                    const s = gtSettings();
+                    s.colors[input.dataset.lift] = input.value;
+                    gtSaveSettings(s);
+                }));
+
+            points.addEventListener('input', () => {
+                const s = gtSettings();
+                s.dashPoints = parseInt(points.value, 10);
+                pointsValue.textContent = s.dashPoints;
+                gtSaveSettings(s);
+            });
+
+            document.getElementById('resetSettings').addEventListener('click', () => {
+                try { localStorage.removeItem('gt-settings'); } catch (e) { }
+                gtApplySettings(gtSettings());
+                fill();
+            });
+
+            fill();
+        })();
+    </script>
+}
