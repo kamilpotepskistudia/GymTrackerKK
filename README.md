@@ -40,12 +40,21 @@ Baza to jeden plik w folderze projektu, więc cały projekt można przenieść j
 | Kamil | Kamil | użytkownik |
 | Kasia | Kasia | użytkownik |
 
+## Dane przykładowe
+
+Przy tworzeniu bazy konta dostają przykładowe treningi (czerwiec - grudzień 2026, 454 serie):
+
+- **Kamil** - wyniki z mojego dziennika treningowego, z notatkami,
+- **Kasia** - te same treningi z ciężarem mniejszym o 60% (zaokrąglonym do 0,5 kg).
+
+Dane wgrywają się tylko do bazy bez żadnego treningu. Żeby je załadować w istniejącej bazie, usuń `gym.db`.
+
 ## Struktura
 
 ```
 GymTracker/
   Controllers/   Home, Account, Workouts, Analytics, Calendar, Settings, Admin
-  Data/          ApplicationDbContext, DbSeeder (konta, role), QuoteSeed (cytaty)
+  Data/          ApplicationDbContext, DbSeeder (konta, role), QuoteSeed (cytaty), SampleData (treningi)
   Helpers/       formatowanie liczb i dat, obsługa zdjęć
   Models/        Workout, Exercise, Quote, AppUser, modele widoków
   Views/         widoki Razor

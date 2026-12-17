@@ -24,8 +24,16 @@ namespace GymTracker.Data
 
             var userManager = provider.GetRequiredService<UserManager<AppUser>>();
             await EnsureUserAsync(userManager, "Admin", "Admin", "Administrator", null, isAdmin: true);
-            await EnsureUserAsync(userManager, "Kamil", "Kamil", "Kamil", null, isAdmin: false);
-            await EnsureUserAsync(userManager, "Kasia", "Kasia", "Kasia", null, isAdmin: false);
+            var kamil = await EnsureUserAsync(userManager, "Kamil", "Kamil", "Kamil", null, isAdmin: false);
+            var kasia = await EnsureUserAsync(userManager, "Kasia", "Kasia", "Kasia", null, isAdmin: false);
+
+            // Przykładowe treningi - tylko gdy w bazie nie ma jeszcze żadnego treningu.
+            if (!db.Workouts.Any())
+            {
+                db.Workouts.AddRange(SampleData.Workouts(kamil.Id, 1.0, withNotes: true));
+                db.Workouts.AddRange(SampleData.Workouts(kasia.Id, SampleData.KasiaFactor, withNotes: false));
+                await db.SaveChangesAsync();
+            }
 
             if (!db.Quotes.Any())
             {
