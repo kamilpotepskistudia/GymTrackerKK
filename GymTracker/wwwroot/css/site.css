@@ -191,3 +191,28 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.01em; }
 .btn-gt-danger { color: #f87171; border-color: rgba(239, 68, 68, .4); }
 .btn-gt-danger:hover { background: rgba(239, 68, 68, .15); color: #fca5a5; border-color: rgba(239, 68, 68, .6); }
 .min-w-0 { min-width: 0; }
+
+/* ===== Tryb jasny ===== */
+[data-theme="light"] {
+  --gt-bg: #f4f4f5;
+  --gt-surface: #ffffff;
+  --gt-surface-2: #e4e4e7;
+  --gt-border: #e4e4e7;
+  --gt-text: #18181b;
+  --gt-muted: #52525b;
+  --gt-faint: #71717a;
+}
+[data-theme="light"] .gt-card { box-shadow: 0 8px 24px -14px rgba(0, 0, 0, .25); }
+[data-theme="light"] a { color: #2563eb; }
+[data-theme="light"] a:hover { color: #1d4ed8; }
+[data-theme="light"] .gt-logo,
+[data-theme="light"] .gt-navbar .navbar-toggler-icon { filter: invert(1); }
+[data-theme="light"] .btn-close-white { filter: none; }
+[data-theme="light"] .gt-alert-success { color: #166534; }
+[data-theme="light"] .gt-alert-error { color: #991b1b; }
+[data-theme="light"] .btn-gt-danger { color: #dc2626; }
+
+/* ikona przełącznika: słońce w trybie ciemnym, księżyc w jasnym */
+.gt-theme-toggle .gt-icon-moon { display: none; }
+[data-theme="light"] .gt-theme-toggle .gt-icon-sun { display: none; }
+[data-theme="light"] .gt-theme-toggle .gt-icon-moon { display: inline; }

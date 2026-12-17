@@ -107,3 +107,15 @@ function gtLineChart(el, points, lifts, unit) {
     svg += '</svg>';
     el.innerHTML = svg;
 }
+
+/** Przełączanie trybu jasny/ciemny (wybór zapamiętany w przeglądarce). */
+function gtToggleTheme() {
+    const html = document.documentElement;
+    const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    html.setAttribute('data-theme', next);
+    try { localStorage.setItem('gt-theme', next); } catch (e) { }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', next === 'light' ? '#f4f4f5' : '#09090b');
+    // wykresy odczytują kolory ze stylów - odśwież je
+    document.dispatchEvent(new Event('gt-theme-changed'));
+}
