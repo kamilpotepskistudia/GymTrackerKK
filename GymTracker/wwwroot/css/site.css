@@ -1,0 +1,94 @@
+/* ===== Kolory aplikacji ===== */
+:root {
+  --gt-bg: #09090b;
+  --gt-surface: #18181b;
+  --gt-surface-2: #27272a;
+  --gt-border: #27272a;
+  --gt-text: #fafafa;
+  --gt-muted: #a1a1aa;
+  --gt-faint: #71717a;
+  --gt-accent: #2563eb;
+  --c-squat: #3b82f6;
+  --c-bench: #22c55e;
+  --c-deadlift: #ef4444;
+}
+
+html {
+  font-size: 14px;
+  position: relative;
+  min-height: 100%;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  margin-bottom: 70px;
+  background: var(--gt-bg);
+  color: var(--gt-text);
+  font-family: Inter, 'Segoe UI', Verdana, sans-serif;
+}
+
+a { color: #60a5fa; }
+a:hover { color: #93c5fd; }
+
+h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.01em; }
+
+.text-gt-muted { color: var(--gt-muted) !important; }
+.text-gt-faint { color: var(--gt-faint) !important; }
+
+/* ===== Nawigacja ===== */
+.gt-navbar {
+  background: var(--gt-surface);
+  border-bottom: 1px solid var(--gt-border);
+}
+.gt-navbar .nav-link { color: var(--gt-muted); font-weight: 500; }
+.gt-navbar .nav-link:hover,
+.gt-navbar .nav-link.active { color: var(--gt-text); }
+
+/* ===== Karty ===== */
+.gt-card {
+  background: var(--gt-surface);
+  border: 1px solid var(--gt-border);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  box-shadow: 0 8px 30px -12px rgba(0, 0, 0, .7);
+}
+
+/* ===== Formularze ===== */
+.form-control, .form-select {
+  background-color: var(--gt-bg);
+  border-color: var(--gt-border);
+  color: var(--gt-text);
+}
+.form-control:focus, .form-select:focus {
+  background-color: var(--gt-bg);
+  color: var(--gt-text);
+  border-color: var(--gt-accent);
+  box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, .35);
+}
+.form-control::placeholder { color: var(--gt-faint); }
+.form-label { color: var(--gt-muted); font-size: .85rem; }
+
+.btn-primary { background-color: var(--gt-accent); border-color: var(--gt-accent); }
+.btn-outline-secondary { color: var(--gt-muted); border-color: var(--gt-surface-2); }
+.btn-outline-secondary:hover { background: var(--gt-surface-2); color: var(--gt-text); border-color: var(--gt-surface-2); }
+
+/* ===== Tabele ===== */
+.table { color: var(--gt-text); border-color: var(--gt-border); }
+.table > :not(caption) > * > * { background-color: transparent; color: var(--gt-text); border-bottom-color: var(--gt-border); }
+
+/* ===== Stopka ===== */
+.gt-footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  line-height: 60px;
+  white-space: nowrap;
+  color: var(--gt-faint);
+  border-top: 1px solid var(--gt-border);
+  font-size: .85rem;
+}
