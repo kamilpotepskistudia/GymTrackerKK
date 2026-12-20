@@ -115,6 +115,47 @@ namespace GymTracker.Data.Migrations
                     b.ToTable("Quotes");
                 });
 
+            modelBuilder.Entity("GymTracker.Models.UserSettings", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ColorBench")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ColorDeadlift")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ColorOhp")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ColorSquat")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DashPoints")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Theme")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("UserSettings");
+                });
+
             modelBuilder.Entity("GymTracker.Models.Workout", b =>
                 {
                     b.Property<int>("Id")
@@ -283,6 +324,17 @@ namespace GymTracker.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("GymTracker.Models.UserSettings", b =>
+                {
+                    b.HasOne("GymTracker.Models.AppUser", "User")
+                        .WithOne("Settings")
+                        .HasForeignKey("GymTracker.Models.UserSettings", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("GymTracker.Models.Workout", b =>
                 {
                     b.HasOne("GymTracker.Models.AppUser", "User")
@@ -347,6 +399,8 @@ namespace GymTracker.Data.Migrations
 
             modelBuilder.Entity("GymTracker.Models.AppUser", b =>
                 {
+                    b.Navigation("Settings");
+
                     b.Navigation("Workouts");
                 });
 #pragma warning restore 612, 618

@@ -14,6 +14,7 @@ namespace GymTracker.Data
 
         public DbSet<Workout> Workouts => Set<Workout>();
         public DbSet<Quote> Quotes => Set<Quote>();
+        public DbSet<UserSettings> UserSettings => Set<UserSettings>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -30,6 +31,14 @@ namespace GymTracker.Data
 
             modelBuilder.Entity<Workout>()
                 .HasIndex(w => new { w.UserId, w.Date });
+
+            // UserSettings -> AppUser (1 : 0..1)
+            // Klucz główny ustawień jest jednocześnie kluczem obcym do użytkownika.
+            modelBuilder.Entity<UserSettings>()
+                .HasOne(s => s.User)
+                .WithOne(u => u.Settings)
+                .HasForeignKey<UserSettings>(s => s.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

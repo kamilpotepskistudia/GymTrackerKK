@@ -34,26 +34,14 @@ const GT_DEFAULTS = {
     dashPoints: 15
 };
 
-/** Ustawienia z pamięci przeglądarki (z wartościami domyślnymi). */
+/** Ustawienia wyglądu zapisane na koncie (window.GT_SETTINGS z _Layout), z wartościami domyślnymi. */
 function gtSettings() {
-    let saved = {};
-    try { saved = JSON.parse(localStorage.getItem('gt-settings') || '{}'); } catch (e) { }
+    const saved = window.GT_SETTINGS || {};
     const points = parseInt(saved.dashPoints, 10);
     return {
         colors: Object.assign({}, GT_DEFAULTS.colors, saved.colors || {}),
         dashPoints: Math.min(60, Math.max(3, isNaN(points) ? GT_DEFAULTS.dashPoints : points))
     };
-}
-
-/** Ustawia kolory ćwiczeń w arkuszu stylów. */
-function gtApplySettings(settings) {
-    Object.entries(settings.colors).forEach(([k, v]) =>
-        document.documentElement.style.setProperty('--c-' + k, v));
-}
-
-function gtSaveSettings(settings) {
-    try { localStorage.setItem('gt-settings', JSON.stringify(settings)); } catch (e) { }
-    gtApplySettings(settings);
 }
 
 /**
@@ -160,14 +148,28 @@ function gtLineChart(el, points, lifts, unit) {
     el.innerHTML = svg;
 }
 
-/** Przełączanie trybu jasny/ciemny (wybór zapamiętany w przeglądarce). */
+/**
+ * Przełączanie trybu jasny/ciemny.
+ * Zalogowany użytkownik: wybór zapisywany na koncie (POST /Settings/Theme).
+ * Gość: wybór pamięta przeglądarka.
+ */
 function gtToggleTheme() {
     const html = document.documentElement;
     const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
     html.setAttribute('data-theme', next);
-    try { localStorage.setItem('gt-theme', next); } catch (e) { }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', next === 'light' ? '#f4f4f5' : '#09090b');
+    if (window.GT_SETTINGS && window.GT_SETTINGS.auth) {
+        const token = document.querySelector('#gtAntiForgery input[name="__RequestVerificationToken"]');
+        fetch('/Settings/Theme', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': token ? token.value : '' },
+            body: 'theme=' + next
+        }).catch(() => { });
+        window.GT_SETTINGS.theme = next;
+    } else {
+        try { localStorage.setItem('gt-theme', next); } catch (e) { }
+    }
     // wykresy odczytują kolory ze stylów - odśwież je
     document.dispatchEvent(new Event('gt-theme-changed'));
 }

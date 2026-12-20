@@ -29,5 +29,8 @@ namespace GymTracker.Models
 
         // Treningi użytkownika
         public ICollection<Workout> Workouts { get; set; } = new List<Workout>();
+
+        // Ustawienia wyglądu (brak wiersza = ustawienia domyślne)
+        public UserSettings? Settings { get; set; }
     }
 }

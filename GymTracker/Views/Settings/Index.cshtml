@@ -1,3 +1,4 @@
+@model SettingsViewModel
 @{
     ViewData["Title"] = "Ustawienia";
 }
@@ -6,72 +7,85 @@
     <div class="col-md-8 col-lg-6">
         <h1 class="h4 mb-3">Ustawienia</h1>
 
-        <div class="gt-card mb-3">
-            <h2 class="h6 text-gt-muted mb-3">Kolory ćwiczeń</h2>
-            @foreach (var exercise in ExerciseExtensions.All)
-            {
-                <div class="d-flex justify-content-between align-items-center py-1">
-                    <span class="d-flex align-items-center gap-2">
-                        <span class="gt-dot" style="--lift: var(--c-@exercise.Key())"></span>
-                        @exercise.Label()
-                    </span>
-                    <input type="color" class="form-control form-control-color gt-color" data-lift="@exercise.Key()"
-                           title="Kolor: @exercise.Label()" />
+        <form asp-action="Index" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+            <div class="gt-card mb-3">
+                <h2 class="h6 text-gt-muted mb-3">Motyw</h2>
+                <div class="d-flex gap-2">
+                    <input type="radio" class="btn-check gt-theme-radio" asp-for="Theme" value="dark" id="themeDark" />
+                    <label class="btn gt-theme-btn flex-fill" for="themeDark">Ciemny</label>
+                    <input type="radio" class="btn-check gt-theme-radio" asp-for="Theme" value="light" id="themeLight" />
+                    <label class="btn gt-theme-btn flex-fill" for="themeLight">Jasny</label>
                 </div>
-            }
-        </div>
-
-        <div class="gt-card mb-3">
-            <h2 class="h6 text-gt-muted mb-1">Wykresy na pulpicie</h2>
-            <p class="small text-gt-faint mb-3">Ile ostatnich serii widać naraz. Starsze przewijasz w bok.</p>
-            <div class="d-flex align-items-center gap-3">
-                <input type="range" class="form-range flex-grow-1" min="3" max="60" id="dashPoints" />
-                <span class="fw-semibold" style="width: 2.5rem; text-align: right;" id="dashPointsValue"></span>
+                <span asp-validation-for="Theme" class="text-danger small"></span>
             </div>
-        </div>
 
-        <div class="d-flex justify-content-between align-items-center">
-            <button type="button" class="btn btn-sm btn-outline-secondary" id="resetSettings">Przywróć domyślne</button>
-            <span class="small text-gt-faint">Zapis na tym urządzeniu</span>
-        </div>
+            <div class="gt-card mb-3">
+                <h2 class="h6 text-gt-muted mb-3">Kolory ćwiczeń</h2>
+                <div class="d-flex justify-content-between align-items-center py-1">
+                    <label asp-for="ColorSquat" class="d-flex align-items-center gap-2 mb-0">
+                        <span class="gt-dot" style="--lift: var(--c-squat)"></span>
+                        Przysiad
+                    </label>
+                    <input asp-for="ColorSquat" type="color" class="form-control form-control-color gt-color" data-lift="squat" title="Kolor: Przysiad" />
+                </div>
+                <span asp-validation-for="ColorSquat" class="text-danger small"></span>
+                <div class="d-flex justify-content-between align-items-center py-1">
+                    <label asp-for="ColorBench" class="d-flex align-items-center gap-2 mb-0">
+                        <span class="gt-dot" style="--lift: var(--c-bench)"></span>
+                        Wyciskanie
+                    </label>
+                    <input asp-for="ColorBench" type="color" class="form-control form-control-color gt-color" data-lift="bench" title="Kolor: Wyciskanie" />
+                </div>
+                <span asp-validation-for="ColorBench" class="text-danger small"></span>
+                <div class="d-flex justify-content-between align-items-center py-1">
+                    <label asp-for="ColorDeadlift" class="d-flex align-items-center gap-2 mb-0">
+                        <span class="gt-dot" style="--lift: var(--c-deadlift)"></span>
+                        Martwy ciąg
+                    </label>
+                    <input asp-for="ColorDeadlift" type="color" class="form-control form-control-color gt-color" data-lift="deadlift" title="Kolor: Martwy ciąg" />
+                </div>
+                <span asp-validation-for="ColorDeadlift" class="text-danger small"></span>
+                <div class="d-flex justify-content-between align-items-center py-1">
+                    <label asp-for="ColorOhp" class="d-flex align-items-center gap-2 mb-0">
+                        <span class="gt-dot" style="--lift: var(--c-ohp)"></span>
+                        OHP
+                    </label>
+                    <input asp-for="ColorOhp" type="color" class="form-control form-control-color gt-color" data-lift="ohp" title="Kolor: OHP" />
+                </div>
+                <span asp-validation-for="ColorOhp" class="text-danger small"></span>
+            </div>
+
+            <div class="gt-card mb-3">
+                <h2 class="h6 text-gt-muted mb-1">Wykresy na pulpicie</h2>
+                <p class="small text-gt-faint mb-3">Ile ostatnich serii widać naraz. Starsze przewijasz w bok.</p>
+                <div class="d-flex align-items-center gap-3">
+                    <input asp-for="DashPoints" type="range" class="form-range flex-grow-1" min="3" max="60" />
+                    <span class="fw-semibold" style="width: 2.5rem; text-align: right;" id="dashPointsValue">@Model.DashPoints</span>
+                </div>
+                <span asp-validation-for="DashPoints" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center gap-2">
+                <button type="submit" class="btn btn-sm btn-outline-secondary" asp-action="Reset" formnovalidate>Przywróć domyślne</button>
+                <button type="submit" class="btn btn-primary fw-semibold px-4">Zapisz ustawienia</button>
+            </div>
+            <p class="small text-gt-faint mt-2 mb-0 text-end">Ustawienia są zapisywane na koncie i działają na każdym urządzeniu.</p>
+        </form>
     </div>
 </div>
 
 @section Scripts {
+    <partial name="_ValidationScriptsPartial" />
     <script>
-        (function () {
-            const settings = gtSettings();
-            const points = document.getElementById('dashPoints');
-            const pointsValue = document.getElementById('dashPointsValue');
-
-            function fill() {
-                const s = gtSettings();
-                document.querySelectorAll('.gt-color').forEach(input => input.value = s.colors[input.dataset.lift]);
-                points.value = s.dashPoints;
-                pointsValue.textContent = s.dashPoints;
-            }
-
-            document.querySelectorAll('.gt-color').forEach(input =>
-                input.addEventListener('input', () => {
-                    const s = gtSettings();
-                    s.colors[input.dataset.lift] = input.value;
-                    gtSaveSettings(s);
-                }));
-
-            points.addEventListener('input', () => {
-                const s = gtSettings();
-                s.dashPoints = parseInt(points.value, 10);
-                pointsValue.textContent = s.dashPoints;
-                gtSaveSettings(s);
-            });
-
-            document.getElementById('resetSettings').addEventListener('click', () => {
-                try { localStorage.removeItem('gt-settings'); } catch (e) { }
-                gtApplySettings(gtSettings());
-                fill();
-            });
-
-            fill();
-        })();
+        // Podgląd zmian przed zapisem
+        document.querySelectorAll('.gt-color').forEach(input =>
+            input.addEventListener('input', () =>
+                document.documentElement.style.setProperty('--c-' + input.dataset.lift, input.value)));
+        document.querySelectorAll('.gt-theme-radio').forEach(radio =>
+            radio.addEventListener('change', () => document.documentElement.setAttribute('data-theme', radio.value)));
+        const points = document.getElementById('DashPoints');
+        points.addEventListener('input', () => document.getElementById('dashPointsValue').textContent = points.value);
     </script>
 }

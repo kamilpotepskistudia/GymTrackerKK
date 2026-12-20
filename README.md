@@ -13,7 +13,7 @@ Projekt na zajęcia **Programowanie aplikacji internetowych**.
 - analityka: wykres 1RM, ciężaru i objętości w czasie,
 - kalendarz treningów z podsumowaniem wybranego dnia,
 - zdjęcia do treningów (zmniejszane w przeglądarce przed wysłaniem),
-- tryb jasny i ciemny, własne kolory ćwiczeń i długość wykresów (ustawienia zapisywane w przeglądarce),
+- tryb jasny i ciemny, własne kolory ćwiczeń i długość wykresów (ustawienia zapisywane na koncie, w tabeli UserSettings),
 - panel administratora: lista kont, dodawanie, edycja, usuwanie, reset hasła i nadawanie roli administratora.
 
 ## Technologie
@@ -68,8 +68,8 @@ GymTracker/
   Controllers/   Home, Account, Workouts, Analytics, Calendar, Settings, Admin
   Data/          ApplicationDbContext, DbSeeder (konta, role), QuoteSeed (cytaty), SampleData (treningi),
                  Migrations (migracje EF Core)
-  Helpers/       formatowanie liczb i dat, obsługa zdjęć
-  Models/        Workout, Exercise, Quote, AppUser, modele widoków
+  Helpers/       formatowanie liczb i dat, obsługa zdjęć, UserSettingsService
+  Models/        Workout, Exercise, Quote, AppUser, UserSettings, modele widoków
   Views/         widoki Razor
   wwwroot/       css, js, grafika, uploads (zdjęcia treningów)
 ```

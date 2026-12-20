@@ -54,6 +54,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddSingleton<PhotoStorage>();
+builder.Services.AddScoped<UserSettingsService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
