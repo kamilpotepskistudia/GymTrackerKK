@@ -30,7 +30,19 @@ Projekt na zajęcia **Programowanie aplikacji internetowych**.
 3. Przy pierwszym uruchomieniu powstaje plik bazy `GymTracker/gym.db` z kontami i cytatami.
 
 Baza to jeden plik w folderze projektu, więc cały projekt można przenieść jako spakowany folder.
-Żeby zacząć od czystej bazy (np. po zmianie modelu), zamknij aplikację i usuń `gym.db` - utworzy się ponownie.
+Żeby zacząć od czystej bazy, zamknij aplikację i usuń `gym.db` - utworzy się ponownie.
+
+## Migracje
+
+Schemat bazy tworzą migracje Entity Framework Core z folderu `GymTracker/Data/Migrations`.
+Aplikacja przy starcie wywołuje `Database.MigrateAsync()`, więc brakujące migracje stosują się same.
+
+Po zmianie modelu dodaj nową migrację w konsoli menedżera pakietów (Narzędzia > Menedżer pakietów NuGet > Konsola):
+
+```
+Add-Migration NazwaZmiany -OutputDir Data\Migrations
+Update-Database
+```
 
 ## Konta testowe
 
@@ -54,7 +66,8 @@ Dane wgrywają się tylko do bazy bez żadnego treningu. Żeby je załadować w 
 ```
 GymTracker/
   Controllers/   Home, Account, Workouts, Analytics, Calendar, Settings, Admin
-  Data/          ApplicationDbContext, DbSeeder (konta, role), QuoteSeed (cytaty), SampleData (treningi)
+  Data/          ApplicationDbContext, DbSeeder (konta, role), QuoteSeed (cytaty), SampleData (treningi),
+                 Migrations (migracje EF Core)
   Helpers/       formatowanie liczb i dat, obsługa zdjęć
   Models/        Workout, Exercise, Quote, AppUser, modele widoków
   Views/         widoki Razor

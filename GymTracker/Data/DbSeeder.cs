@@ -1,10 +1,11 @@
 using GymTracker.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace GymTracker.Data
 {
     /// <summary>
-    /// Tworzy bazę danych (jeśli jej nie ma) oraz role i konta startowe.
+    /// Aktualizuje bazę danych migracjami oraz tworzy role, konta i dane startowe.
     /// </summary>
     public static class DbSeeder
     {
@@ -14,7 +15,9 @@ namespace GymTracker.Data
             var provider = scope.ServiceProvider;
 
             var db = provider.GetRequiredService<ApplicationDbContext>();
-            await db.Database.EnsureCreatedAsync();
+            // Tworzy plik bazy (jeśli go nie ma) i stosuje wszystkie migracje
+            // z folderu Data/Migrations, których jeszcze nie wykonano.
+            await db.Database.MigrateAsync();
 
             var roleManager = provider.GetRequiredService<RoleManager<IdentityRole>>();
             if (!await roleManager.RoleExistsAsync(Roles.Admin))
