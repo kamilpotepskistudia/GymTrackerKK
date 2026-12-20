@@ -27,6 +27,12 @@ namespace GymTracker.Controllers
                 return View(model: null);
             }
 
+            // Konto administratora nie prowadzi dziennika - od razu panel administracji.
+            if (User.IsInRole(Roles.Admin))
+            {
+                return RedirectToAction("Index", "Admin");
+            }
+
             var userId = _userManager.GetUserId(User);
             var workouts = await _context.Workouts
                 .Where(w => w.UserId == userId)

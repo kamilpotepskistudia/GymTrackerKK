@@ -64,7 +64,14 @@
                 </button>
                 <div class="navbar-collapse collapse d-md-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
-                        @if (signedIn)
+                        @if (signedIn && User.IsInRole(Roles.Admin))
+                        {
+                            @* konto administratora: tylko panel administracji *@
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Admin" asp-action="Index">Administracja</a>
+                            </li>
+                        }
+                        else if (signedIn)
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Home" asp-action="Index">Pulpit</a>
@@ -84,12 +91,6 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Settings" asp-action="Index">Ustawienia</a>
                             </li>
-                            @if (User.IsInRole(Roles.Admin))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-controller="Admin" asp-action="Index">Administracja</a>
-                                </li>
-                            }
                         }
                     </ul>
                     <button type="button" class="btn btn-sm btn-outline-secondary gt-theme-toggle me-md-2 my-2 my-md-0"

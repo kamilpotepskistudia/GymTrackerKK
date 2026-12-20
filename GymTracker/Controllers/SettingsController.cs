@@ -8,6 +8,8 @@ namespace GymTracker.Controllers
     /// <summary>
     /// Ustawienia wyglądu (motyw, kolory ćwiczeń, liczba serii na wykresach pulpitu).
     /// Zapisywane w bazie, w tabeli UserSettings - działają na każdym urządzeniu.
+    /// Strona ustawień należy do dziennika (bez roli Admin); przełącznik motywu
+    /// w menu działa dla każdego zalogowanego konta.
     /// </summary>
     [Authorize]
     public class SettingsController : Controller
@@ -20,6 +22,7 @@ namespace GymTracker.Controllers
         }
 
         // GET: Settings
+        [Authorize(Policy = Policies.Trainee)]
         public async Task<IActionResult> Index()
         {
             var settings = await _settings.GetAsync(User);
@@ -29,6 +32,7 @@ namespace GymTracker.Controllers
         // POST: Settings
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = Policies.Trainee)]
         public async Task<IActionResult> Index(SettingsViewModel model)
         {
             if (!ModelState.IsValid)
@@ -47,6 +51,7 @@ namespace GymTracker.Controllers
         // POST: Settings/Reset
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Policy = Policies.Trainee)]
         public async Task<IActionResult> Reset()
         {
             await _settings.ResetAsync(User);

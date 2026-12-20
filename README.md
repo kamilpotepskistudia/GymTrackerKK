@@ -14,7 +14,7 @@ Projekt na zajęcia **Programowanie aplikacji internetowych**.
 - kalendarz treningów z podsumowaniem wybranego dnia,
 - zdjęcia do treningów (zmniejszane w przeglądarce przed wysłaniem),
 - tryb jasny i ciemny, własne kolory ćwiczeń i długość wykresów (ustawienia zapisywane na koncie, w tabeli UserSettings),
-- panel administratora: lista kont, dodawanie, edycja, usuwanie, reset hasła i nadawanie roli administratora.
+- panel administratora: lista kont, dodawanie, edycja, usuwanie, reset hasła i nadawanie roli administratora; konto administratora służy wyłącznie do administracji (nie prowadzi dziennika).
 
 ## Technologie
 
@@ -48,7 +48,7 @@ Update-Database
 
 | Login | Hasło | Rola |
 |-------|-------|------|
-| Admin | Admin | administrator |
+| Admin | Admin | administrator (tylko panel administracji) |
 | Kamil | Kamil | użytkownik |
 | Kasia | Kasia | użytkownik |
 
@@ -74,4 +74,4 @@ GymTracker/
   wwwroot/       css, js, grafika, uploads (zdjęcia treningów)
 ```
 
-Każdy użytkownik widzi tylko swoje treningi. Panel administratora (`/Admin`) jest dostępny wyłącznie dla roli Admin.
+Każdy użytkownik widzi tylko swoje treningi. Panel administratora (`/Admin`) jest dostępny wyłącznie dla roli Admin, a strony dziennika (pulpit, treningi, analityka, kalendarz, ustawienia) - wyłącznie dla kont bez tej roli (polityka autoryzacji `Trainee`).

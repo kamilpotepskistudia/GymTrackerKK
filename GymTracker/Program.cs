@@ -46,6 +46,14 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
+// Rozdzielenie ról: dziennik treningowy jest dostępny tylko dla kont bez roli Admin.
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(Policies.Trainee, policy => policy
+        .RequireAuthenticatedUser()
+        .RequireAssertion(context => !context.User.IsInRole(Roles.Admin)));
+});
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";

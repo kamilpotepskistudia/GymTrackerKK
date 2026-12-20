@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GymTracker.Controllers
 {
-    [Authorize]
+    [Authorize(Policy = Policies.Trainee)]
     public class WorkoutsController : Controller
     {
         private readonly ApplicationDbContext _context;
